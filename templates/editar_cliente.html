@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}ServiceFlow - Editar cliente{% endblock %}
+
+{% block cabecalho %}Editar cliente{% endblock %}
+
+{% block conteudo %}
+
+<p class="subtitulo">
+    Atualize as informações do cliente.
+</p>
+
+<div class="painel">
+
+    <h2>Dados do cliente #{{ cliente.id }}</h2>
+
+    {% if erro %}
+        <div class="login-erro">
+            {{ erro }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+
+            <div class="campo">
+                <label>Nome completo</label>
+
+                <input name="nome"
+                       value="{{ cliente.nome }}"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label>Telefone</label>
+
+                <input type="tel"
+                       name="telefone"
+                       value="{{ cliente.telefone or '' }}">
+            </div>
+
+            <div class="campo">
+                <label>E-mail</label>
+
+                <input type="email"
+                       name="email"
+                       value="{{ cliente.email or '' }}">
+            </div>
+
+        </div>
+
+        <button type="submit">
+            Salvar alterações
+        </button>
+
+        <a href="{{ url_for('clientes.listar') }}"
+           class="btn"
+           style="background: #64748b;">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

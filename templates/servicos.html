@@ -1,0 +1,174 @@
+﻿
+{% extends "base.html" %}
+
+{% block titulo %}ServiceFlow - Serviços{% endblock %}
+
+{% block cabecalho %}Serviços{% endblock %}
+
+{% block conteudo %}
+
+<p class="subtitulo">
+    Gerencie os serviços oferecidos pelo seu negócio.
+</p>
+
+{% if erro %}
+    <div class="login-erro">
+        {{ erro }}
+    </div>
+{% endif %}
+
+<div class="painel">
+
+    <h2>Novo serviço</h2>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+
+            <div class="campo">
+                <label>Nome do serviço</label>
+                <input name="nome"
+                       placeholder="Ex.: Chave codificada"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label>Valor (R$)</label>
+                <input name="valor"
+                       inputmode="decimal"
+                       placeholder="Ex.: 250,00"
+                       required>
+            </div>
+
+        </div>
+
+        <div class="campo" style="margin-bottom: 20px;">
+            <label>Descrição</label>
+            <textarea name="descricao"
+                      rows="3"
+                      placeholder="Descreva o serviço oferecido"></textarea>
+        </div>
+
+        <button type="submit">
+            + Cadastrar serviço
+        </button>
+
+    </form>
+
+</div>
+
+<div class="painel">
+
+    <h2>Serviços cadastrados ({{ servicos|length }})</h2>
+
+    <div class="campo" style="margin-bottom: 20px;">
+    <input type="search"
+           id="pesquisaServicos"
+           placeholder="Pesquisar por nome ou descrição..."
+           autocomplete="off">
+    </div>
+
+    <div class="tabela-container">
+
+        <table class="tabela">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Serviço</th>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for s in servicos %}
+
+                <tr>
+                    <td>#{{ s.id }}</td>
+                    <td><strong>{{ s.nome }}</strong></td>
+                    <td>{{ s.descricao or '-' }}</td>
+
+                    <td class="verde">
+                        <strong>
+                            R$ {{ "%.2f"|format(s.valor_centavos / 100)|replace(".", ",") }}
+                        </strong>
+                    </td>
+
+                    <td style="white-space: nowrap;">
+
+                        <a class="btn"
+                           href="{{ url_for('servicos.editar', id=s.id) }}">
+                            Editar
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('servicos.excluir', id=s.id) }}"
+                              style="display: inline-block;"
+                              onsubmit="return confirm('Deseja realmente excluir este serviço?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    style="background: #dc2626;">
+                                Excluir
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">
+                        Nenhum serviço cadastrado.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+    const pesquisa = document.getElementById("pesquisaServicos");
+
+    pesquisa.addEventListener("input", function () {
+        const termo = this.value.toLowerCase().trim();
+
+        const linhas = document.querySelectorAll(
+            ".tabela tbody tr"
+        );
+
+        linhas.forEach(function (linha) {
+            const nome = linha.cells[1]?.textContent || "";
+            const descricao = linha.cells[2]?.textContent || "";
+
+            const texto = (
+                nome + " " + descricao
+            ).toLowerCase();
+
+            linha.style.display =
+                texto.includes(termo) ? "" : "none";
+        });
+    });
+</script>
+
+
+{% endblock %}

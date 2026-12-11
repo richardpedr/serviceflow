@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordem de Serviço #{{ ordem.id }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            margin: 0;
+            padding: 25px;
+            font-size: 14px;
+        }
+
+        .documento {
+            max-width: 794px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+        }
+
+        .cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #2563eb;
+        }
+
+        h2 {
+            font-size: 17px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .dados {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .campo {
+            overflow-wrap: anywhere;
+        }
+
+        .campo strong {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .descricao {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 20px 0;
+            border-top: 1px solid #cbd5e1;
+        }
+
+        .assinaturas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 65px;
+        }
+
+        .assinatura {
+            border-top: 1px solid #334155;
+            text-align: center;
+            padding-top: 10px;
+            font-size: 12px;
+        }
+
+        .rodape {
+            text-align: center;
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 35px;
+        }
+
+        .acoes {
+            max-width: 794px;
+            margin: 0 auto 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button, .btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: #334155;
+        }
+
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .acoes {
+                display: none;
+            }
+
+            .documento {
+                max-width: none;
+                padding: 0;
+                border-radius: 0;
+            }
+
+            .assinaturas, .total, .dados {
+                break-inside: avoid;
+            }
+
+            h2 {
+                break-after: avoid;
+            }
+        }
+
+        @media screen and (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .documento {
+                padding: 20px;
+            }
+
+            .dados {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="acoes">
+        <button onclick="window.print()">Imprimir / Salvar PDF</button>
+        <a class="btn" href="{{ url_for('ordens.listar') }}">Voltar</a>
+    </div>
+
+    <main class="documento">
+
+        <div class="cabecalho">
+            <div>
+                <div class="logo">Service<span>Flow</span></div>
+                <p>Ordem de serviço</p>
+            </div>
+
+            <div style="text-align: right;">
+                <strong>OS Nº {{ '%04d' | format(ordem.id) }}</strong>
+                <p>
+                    {{ ordem.criado_em[:10].split('-') | reverse | join('/') if ordem.criado_em else 'Não informada' }}
+                </p>
+            </div>
+        </div>
+
+        <h2>Dados do cliente</h2>
+
+        <div class="dados">
+            <div class="campo">
+                <strong>Nome</strong>
+                {{ ordem.cliente }}
+            </div>
+
+            <div class="campo">
+                <strong>Telefone</strong>
+                {{ ordem.telefone or 'Não informado' }}
+            </div>
+        </div>
+
+        <h2>Dados do veículo</h2>
+
+        {% if ordem.veiculo_id %}
+
+        <div class="dados">
+            <div class="campo">
+                <strong>Marca e modelo</strong>
+                {{ ordem.marca }} {{ ordem.modelo }}
+            </div>
+
+            <div class="campo">
+                <strong>Placa</strong>
+                {{ ordem.placa }}
+            </div>
+
+            <div class="campo">
+                <strong>Ano</strong>
+                {{ ordem.ano or 'Não informado' }}
+            </div>
+
+            <div class="campo">
+                <strong>Cor</strong>
+                {{ ordem.cor or 'Não informada' }}
+            </div>
+        </div>
+
+        {% else %}
+
+        <p>Serviço sem veículo vinculado.</p>
+
+        {% endif %}
+
+        <h2>Informações do serviço</h2>
+
+        <div class="dados">
+            <div class="campo">
+                <strong>Serviço</strong>
+                {{ ordem.servico }}
+            </div>
+
+            <div class="campo">
+                <strong>Status</strong>
+                {{ 'Concluído' if ordem.status == 'Concluido' else ordem.status }}
+            </div>
+
+            <div class="campo">
+                <strong>Pagamento</strong>
+                {{ ordem.pagamento }}
+            </div>
+
+            <div class="campo">
+                <strong>Previsão de entrega</strong>
+                {{ ordem.previsao_entrega.split('-') | reverse | join('/') if ordem.previsao_entrega else 'Não informada' }}
+            </div>
+        </div>
+
+        <h2>Descrição do serviço</h2>
+
+        <p class="descricao">{{ ordem.descricao or 'Sem observações.' }}</p>
+
+        <div class="total">
+            Total: R$ {{ '{:,.2f}'.format(ordem.valor_centavos / 100).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+        </div>
+
+        <div class="assinaturas">
+            <div class="assinatura">
+                Assinatura do responsável
+            </div>
+
+            <div class="assinatura">
+                Assinatura do cliente
+            </div>
+        </div>
+
+        <div class="rodape">
+            Documento gerado pelo ServiceFlow.
+        </div>
+
+    </main>
+
+</body>
+</html>

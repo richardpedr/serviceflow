@@ -1,0 +1,85 @@
+﻿
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block titulo %}ServiceFlow{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Service<span>Flow</span>
+        </div>
+
+        <p class="menu-titulo">GERENCIAMENTO</p>
+
+        <nav>
+
+            <a href="/" class="{{ 'ativo' if request.path == '/' else '' }}">
+                Visão geral
+            </a>
+
+            <a href="/clientes" class="{{ 'ativo' if request.path.startswith('/clientes') else '' }}">
+                Clientes
+            </a>
+
+            <a href="/veiculos" class="{{ 'ativo' if request.path.startswith('/veiculos') else '' }}">
+                Veículos
+            </a>
+
+            <a href="/servicos" class="{{ 'ativo' if request.path.startswith('/servicos') else '' }}">
+                Serviços
+            </a>
+
+            <a href="/ordens" class="{{ 'ativo' if request.path.startswith('/ordens') else '' }}">
+                Ordens de serviço
+            </a>
+
+            <a href="{{ url_for('financeiro.relatorio') }}"
+               class="{{ 'ativo' if request.path.startswith('/financeiro') else '' }}">
+                Financeiro
+            </a>
+
+            <a href="/acompanhar">
+                Acompanhamento
+            </a>
+
+        </nav>
+
+        <div class="sidebar-rodape">
+
+            <p>Administrador</p>
+
+            <form action="/sair" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <button class="btn-sair" type="submit">
+                    Sair do sistema
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main class="conteudo">
+
+        <header class="cabecalho">
+            <h1>{% block cabecalho %}ServiceFlow{% endblock %}</h1>
+        </header>
+
+        {% block conteudo %}
+        {% endblock %}
+
+    </main>
+
+</body>
+</html>

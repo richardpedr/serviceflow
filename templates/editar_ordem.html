@@ -1,0 +1,66 @@
+﻿{% extends "base.html" %}
+{% block titulo %}ServiceFlow - Editar ordem{% endblock %}
+{% block cabecalho %}Editar ordem{% endblock %}
+{% block conteudo %}
+<style>.os-status{display:inline-block;padding:6px 10px;border-radius:8px;white-space:nowrap;color:#0f172a}.tabela .btn{display:inline-block}.painel p{margin-bottom:12px}</style>
+<div class="painel">
+        
+
+        <p style="margin-bottom:20px"><a href="/ordens" class="btn">Voltar para ordens</a></p>
+
+        <h2>Ordem de servico #{{ ordem.id }}</h2>
+
+        <p>Cliente: {{ ordem.cliente }}</p>
+        <p>Servico: {{ ordem.servico }}</p>
+
+        {% if erro %}<p style="color:#dc2626;margin-bottom:20px">{{ erro }}</p>{% endif %}
+
+        <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-grid">
+
+            <div class="campo"><label>Veículo:</label><select name="veiculo_id">
+                <option value="">Sem veículo</option>
+
+                {% for v in veiculos %}
+                <option value="{{ v.id }}"
+                    {% if ordem.veiculo_id == v.id %}
+                        selected
+                    {% endif %}>
+                    {{ v.modelo }} - {{ v.placa }}
+                </option>
+                {% endfor %}
+            </select></div>
+
+            <div class="campo"><label>Valor (R$):</label><input name="valor" required
+                value="{{ '%.2f'|format(ordem.valor_centavos / 100)|replace('.', ',') }}"></div>
+
+            <div class="campo"><label>Status:</label><select name="status">
+                {% for s in status_validos %}
+                <option value="{{ s }}"
+                    {% if ordem.status == s %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+            </select></div>
+
+            <div class="campo"><label>Pagamento:</label><select name="pagamento">
+                {% for p in pagamentos_validos %}
+                <option value="{{ p }}"
+                    {% if ordem.pagamento == p %}selected{% endif %}>
+                    {{ p }}
+                </option>
+                {% endfor %}
+            </select></div>
+
+            <div class="campo"><label>Observações:</label><textarea name="descricao">{{ ordem.descricao or '' }}</textarea></div>
+
+            <div class="campo"><label>Previsão de entrega:</label><input type="date" name="previsao"
+                value="{{ ordem.previsao_entrega or '' }}"></div>
+
+            </div><button type="submit">Salvar alterações</button>
+
+        </form>
+
+    
+</div>
+{% endblock %}
+

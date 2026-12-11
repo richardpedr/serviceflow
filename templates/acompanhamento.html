@@ -1,0 +1,134 @@
+﻿
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ServiceFlow - Acompanhamento</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-body">
+
+    <div class="login-card" style="max-width: 480px;">
+
+        <div class="login-logo">
+            Service<span>Flow</span>
+        </div>
+
+        <h2>Acompanhe seu serviço</h2>
+
+        <p class="subtitulo">
+            Consulte o andamento dos serviços do seu veículo.
+        </p>
+
+        {% if erro %}
+            <div class="login-erro">
+                {{ erro }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            
+
+            <div class="campo">
+                <label for="placa">Placa do veículo</label>
+
+                <input name="placa"
+                       id="placa"
+                       placeholder="Ex: ABC1D23"
+                       maxlength="8"
+                       style="text-transform: uppercase;"
+                       autocomplete="off"
+                       required>
+            </div>
+
+            <div class="campo" style="margin-top: 15px;">
+                <label for="telefone">
+                    Últimos 4 dígitos do telefone
+                </label>
+
+                <input name="telefone"
+                       id="telefone"
+                       placeholder="Ex: 9876"
+                       maxlength="4"
+                       minlength="4"
+                       pattern="[0-9]{4}"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       required>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Consultar serviços
+            </button>
+
+        </form>
+
+        
+
+        {% if ordens %}
+
+            <h3 style="margin-top: 25px;">
+                Serviços encontrados ({{ ordens|length }})
+            </h3>
+
+            {% for ordem in ordens %}
+
+                <div class="resultado-consulta">
+
+                    <h3>Ordem de serviço #{{ ordem.id }}</h3>
+
+                    <p class="consulta-label">Serviço</p>
+                    <p class="consulta-valor">{{ ordem.servico }}</p>
+
+                    <p class="consulta-label">Status atual</p>
+
+                    {% set cores = {
+                        'Pendente': 'status-pendente',
+                        'Em andamento': 'status-andamento',
+                        'Concluido': 'status-concluido',
+                        'Entregue': 'status-concluido',
+                        'Cancelado': 'status-cancelado'
+                    } %}
+
+                    <span class="consulta-status {{ cores.get(ordem.status, '') }}">
+                        {{ 'Concluído' if ordem.status == 'Concluido' else ordem.status }}
+                    </span>
+
+                    <p class="consulta-label">Previsão de entrega</p>
+
+                    <p class="consulta-valor">
+                        {% if ordem.previsao_entrega %}
+                            {{ ordem.previsao_entrega.split('-')|reverse|join('/') }}
+                        {% else %}
+                            Não informada
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+        <div class="login-rodape">
+
+            <a href="/login">Acesso administrativo</a>
+
+            <p>ServiceFlow &copy; 2026</p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
+

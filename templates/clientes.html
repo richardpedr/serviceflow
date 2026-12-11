@@ -1,0 +1,170 @@
+﻿
+{% extends "base.html" %}
+
+{% block titulo %}ServiceFlow - Clientes{% endblock %}
+
+{% block cabecalho %}Clientes{% endblock %}
+
+{% block conteudo %}
+
+<p class="subtitulo">
+    Cadastre e gerencie os clientes do seu negócio.
+</p>
+
+{% if erro %}
+    <div class="login-erro">
+        {{ erro }}
+    </div>
+{% endif %}
+
+<div class="painel">
+
+    <h2>Novo cliente</h2>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+
+            <div class="campo">
+                <label>Nome completo</label>
+                <input name="nome"
+                       placeholder="Nome do cliente"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label>Telefone</label>
+                <input type="tel"
+                       name="telefone"
+                       placeholder="(82) 99999-9999">
+            </div>
+
+            <div class="campo">
+                <label>E-mail</label>
+                <input type="email"
+                       name="email"
+                       placeholder="cliente@email.com">
+            </div>
+
+        </div>
+
+        <button type="submit">+ Cadastrar cliente</button>
+
+    </form>
+
+</div>
+
+<div class="painel">
+
+    <h2>Clientes cadastrados ({{ clientes|length }})</h2>
+
+    <div class="campo" style="margin-bottom: 20px;">
+    <input type="search"
+           id="pesquisaClientes"
+           placeholder="Pesquisar por nome ou telefone..."
+           autocomplete="off">
+    </div>
+
+    <div class="tabela-container">
+
+        <table class="tabela">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Telefone</th>
+                    <th>E-mail</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for cliente in clientes %}
+
+                <tr>
+                    <td>#{{ cliente.id }}</td>
+                    <td>{{ cliente.nome }}</td>
+                    <td>{{ cliente.telefone or '-' }}</td>
+                    <td>{{ cliente.email or '-' }}</td>
+
+                    <td style="white-space: nowrap;">
+
+                        <a class="btn"
+                           href="{{ url_for('clientes.editar', id=cliente.id) }}">
+                            Editar
+                        </a>
+
+                        <a class="btn"
+                        href="{{ url_for('clientes.historico', id=cliente.id) }}"
+                        style="background: #334155;">
+                            Histórico
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('clientes.excluir', id=cliente.id) }}"
+                              style="display: inline-block;"
+                              onsubmit="return confirm('Deseja realmente excluir este cliente?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    style="background: #dc2626;">
+                                Excluir
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">
+                        Nenhum cliente cadastrado.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+    const pesquisa = document.getElementById("pesquisaClientes");
+
+    pesquisa.addEventListener("input", function () {
+        const termo = this.value.toLowerCase().trim();
+
+        const linhas = document.querySelectorAll(
+            ".tabela tbody tr"
+        );
+
+        linhas.forEach(function (linha) {
+            const nome = linha.cells[1]?.textContent || "";
+            const telefone = linha.cells[2]?.textContent || "";
+
+            const texto = (nome + " " + telefone).toLowerCase();
+
+            linha.style.display =
+                texto.includes(termo) ? "" : "none";
+        });
+    });
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}ServiceFlow - Editar veículo{% endblock %}
+
+{% block cabecalho %}Editar veículo{% endblock %}
+
+{% block conteudo %}
+
+<p class="subtitulo">
+    Atualize as informações do veículo.
+</p>
+
+<div class="painel">
+
+    <h2>Dados do veículo #{{ veiculo.id }}</h2>
+
+    {% if erro %}
+        <div class="login-erro">
+            {{ erro }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+
+            <div class="campo">
+                <label>Proprietário</label>
+                <input value="{{ veiculo.proprietario }}"
+                       readonly
+                       style="background: #f1f5f9;">
+            </div>
+
+            <div class="campo">
+                <label>Marca</label>
+                <input name="marca"
+                       value="{{ veiculo.marca }}"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label>Modelo</label>
+                <input name="modelo"
+                       value="{{ veiculo.modelo }}"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label>Placa</label>
+                <input name="placa"
+                       value="{{ veiculo.placa }}"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label>Ano</label>
+                <input type="number"
+                       name="ano"
+                       value="{{ veiculo.ano or '' }}">
+            </div>
+
+            <div class="campo">
+                <label>Cor</label>
+                <input name="cor"
+                       value="{{ veiculo.cor or '' }}">
+            </div>
+
+        </div>
+
+        <button type="submit">
+            Salvar alterações
+        </button>
+
+        <a href="{{ url_for('veiculos.listar') }}"
+           class="btn"
+           style="background: #64748b;">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+﻿
+{% extends "base.html" %}
+
+{% block titulo %}ServiceFlow - Dashboard{% endblock %}
+
+{% block cabecalho %}Painel administrativo{% endblock %}
+
+{% block conteudo %}
+
+<p class="subtitulo">
+    Acompanhe e gerencie seu negócio em um só lugar.
+</p>
+
+<h2 style="margin-bottom: 18px;">Resumo geral</h2>
+
+<div class="cards cards-resumo">
+
+    <div class="card">
+        <h3>Clientes cadastrados</h3>
+        <div class="numero">{{ total_clientes }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Veículos cadastrados</h3>
+        <div class="numero">{{ total_veiculos }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Serviços cadastrados</h3>
+        <div class="numero">{{ total_servicos }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Ordens de serviço</h3>
+        <div class="numero">{{ total_ordens }}</div>
+    </div>
+
+</div>
+
+<h2 style="margin-bottom: 18px;">Andamento dos serviços</h2>
+
+<div class="cards cards-andamento">
+
+    <div class="card">
+        <h3>Pendentes</h3>
+        <div class="numero laranja">{{ pendentes }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Em andamento</h3>
+        <div class="numero" style="color: #2563eb;">
+            {{ andamento }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Concluídos e entregues</h3>
+        <div class="numero verde">{{ concluidos }}</div>
+    </div>
+
+</div>
+
+<h2 style="margin-bottom: 18px;">Resumo financeiro</h2>
+
+<div class="cards cards-financeiro">
+
+    <div class="card">
+        <h3>Valor recebido</h3>
+        <div class="numero verde">R$ {{ recebidos }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Valor a receber</h3>
+        <div class="numero laranja">R$ {{ a_receber }}</div>
+    </div>
+
+</div>
+
+<h2 style="margin-bottom: 18px;">Acesso rápido</h2>
+
+<div class="cards cards-acesso">
+
+    <a class="btn" href="/ordens">+ Nova ordem de serviço</a>
+
+    <a class="btn" href="/clientes">+ Novo cliente</a>
+
+    <a class="btn" href="/veiculos">+ Novo veículo</a>
+
+</div>
+
+{% endblock %}

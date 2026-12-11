@@ -1,0 +1,382 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}ServiceFlow - Financeiro{% endblock %}
+
+{% block cabecalho %}Relatório financeiro{% endblock %}
+
+{% block conteudo %}
+
+<p class="subtitulo">
+    Acompanhe os valores recebidos e pendentes do seu negócio.
+</p>
+
+{% if erro %}
+    <div class="login-erro">{{ erro }}</div>
+{% endif %}
+
+<div class="painel">
+
+    <h2>Filtrar por período</h2>
+
+    <div class="periodos-financeiros">
+
+        {% for chave, nome in [
+            ('todos', 'Todos'),
+            ('semanal', 'Semanal'),
+            ('mensal', 'Mensal'),
+            ('anual', 'Anual'),
+            ('personalizado', 'Personalizado')
+        ] %}
+
+        <a href="{{ url_for('financeiro.relatorio', periodo=chave) }}"
+           class="btn periodo-btn {{ 'periodo-ativo' if periodo == chave else '' }}">
+            {{ nome }}
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+    {% if periodo in ['semanal', 'mensal', 'anual'] and not erro %}
+
+    <div class="navegacao-periodo">
+
+        <a class="btn"
+           aria-label="Período anterior"
+           href="{{ url_for('financeiro.relatorio', periodo=periodo, deslocamento=deslocamento-1) }}">
+            &#10094;
+        </a>
+
+        <div class="periodo-datas">
+
+            <strong>
+                {{ data_inicial.split('-') | reverse | join('/') }}
+                até
+                {{ data_final.split('-') | reverse | join('/') }}
+            </strong>
+
+            <a href="{{ url_for('financeiro.relatorio', periodo=periodo) }}">
+                Voltar ao período atual
+            </a>
+
+        </div>
+
+        <a class="btn"
+           aria-label="Próximo período"
+           href="{{ url_for('financeiro.relatorio', periodo=periodo, deslocamento=deslocamento+1) }}">
+            &#10095;
+        </a>
+
+    </div>
+
+    {% endif %}
+
+    {% if periodo == 'personalizado' %}
+
+    <form method="GET">
+
+        <input type="hidden"
+               name="periodo"
+               value="personalizado">
+
+        <div class="form-grid">
+
+            <div class="campo">
+                <label>Data inicial</label>
+                <input type="date"
+                       name="data_inicial"
+                       value="{{ data_inicial }}">
+            </div>
+
+            <div class="campo">
+                <label>Data final</label>
+                <input type="date"
+                       name="data_final"
+                       value="{{ data_final }}">
+            </div>
+
+        </div>
+
+        <button type="submit">Filtrar</button>
+
+        <a class="btn"
+           href="{{ url_for('financeiro.relatorio') }}"
+           style="background: #64748b;">
+            Limpar filtros
+        </a>
+
+    </form>
+
+    {% endif %}
+
+    <p style="color: #64748b; margin-top: 15px;">
+        Período baseado na data de criação das ordens.
+    </p>
+
+</div>
+
+{% if not erro %}
+
+<div class="cards cards-andamento">
+
+    <div class="card">
+        <h3>Valor total</h3>
+        <div class="numero">
+            R$ {{ '{:,.2f}'.format(total / 100).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Valor recebido</h3>
+        <div class="numero verde">
+            R$ {{ '{:,.2f}'.format(recebido / 100).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Valor a receber</h3>
+        <div class="numero laranja">
+            R$ {{ '{:,.2f}'.format(pendente / 100).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+        </div>
+    </div>
+
+</div>
+
+<div class="painel">
+
+    <h2>Situação financeira</h2>
+
+    <div class="barra-financeira">
+
+        <div id="barraRecebido"
+             class="barra-recebido"
+             data-percentual="{{ percentual_recebido }}">
+        </div>
+
+        <div id="barraPendente"
+             class="barra-pendente"
+             data-percentual="{{ percentual_pendente }}">
+        </div>
+
+    </div>
+
+    <div class="legenda-financeira">
+
+        <span class="verde">
+            ● Recebido: {{ percentual_recebido | string | replace('.', ',') }}%
+        </span>
+
+        <span class="laranja">
+            ● Pendente: {{ percentual_pendente | string | replace('.', ',') }}%
+        </span>
+
+    </div>
+
+</div>
+
+<div class="painel">
+
+    <h2>Ordens do período ({{ ordens | length }})</h2>
+
+    <div class="tabela-container">
+
+        <table class="tabela">
+
+            <thead>
+                <tr>
+                    <th>OS</th>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Serviço</th>
+                    <th>Placa</th>
+                    <th>Valor</th>
+                    <th>Pagamento</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for o in ordens %}
+
+                <tr>
+
+                    <td>#{{ o.id }}</td>
+
+                    <td style="white-space: nowrap;">
+                        {{ o.criado_em[:10].split('-') | reverse | join('/') if o.criado_em else '-' }}
+                    </td>
+
+                    <td>{{ o.cliente }}</td>
+
+                    <td>{{ o.servico }}</td>
+
+                    <td>{{ o.placa or '-' }}</td>
+
+                    <td style="white-space: nowrap;">
+                        R$ {{ '{:,.2f}'.format(o.valor_centavos / 100).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                    </td>
+
+                    <td>
+                        <span class="financeiro-status {{ 'status-concluido' if o.pagamento == 'Pago' else 'status-pendente' }}">
+                            {{ o.pagamento }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="btn"
+                           href="{{ url_for('ordens.imprimir', id=o.id) }}"
+                           target="_blank"
+                           rel="noopener"
+                           style="background: #334155;">
+                            Imprimir
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8">
+                        Nenhuma ordem encontrada neste período.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<style>
+
+    .periodos-financeiros {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .periodo-btn {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .periodo-btn:hover {
+        background: #cbd5e1;
+        color: #0f172a;
+    }
+
+    .periodo-btn.periodo-ativo {
+        background: #2563eb;
+        color: white;
+    }
+
+    .navegacao-periodo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 18px;
+        margin-bottom: 15px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .periodo-datas {
+        text-align: center;
+    }
+
+    .periodo-datas strong {
+        display: block;
+        font-size: 16px;
+    }
+
+    .periodo-datas a {
+        display: block;
+        color: #2563eb;
+        font-size: 12px;
+        margin-top: 6px;
+        text-decoration: none;
+    }
+
+    .barra-financeira {
+        display: flex;
+        width: 100%;
+        height: 24px;
+        background: #e2e8f0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .barra-recebido {
+        background: #16a34a;
+        transition: width 0.4s;
+    }
+
+    .barra-pendente {
+        background: #f59e0b;
+        transition: width 0.4s;
+    }
+
+    .legenda-financeira {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+        font-weight: 600;
+    }
+
+    .financeiro-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+
+        .periodos-financeiros .btn {
+            flex: 1 1 120px;
+        }
+
+        .navegacao-periodo {
+            padding: 12px;
+            gap: 8px;
+        }
+
+        .periodo-datas strong {
+            font-size: 13px;
+        }
+
+    }
+
+</style>
+
+<script>
+
+    const barraRecebido = document.getElementById("barraRecebido");
+    const barraPendente = document.getElementById("barraPendente");
+
+    if (barraRecebido && barraPendente) {
+        barraRecebido.style.width =
+            barraRecebido.dataset.percentual + "%";
+
+        barraPendente.style.width =
+            barraPendente.dataset.percentual + "%";
+    }
+
+</script>
+
+{% endblock %}

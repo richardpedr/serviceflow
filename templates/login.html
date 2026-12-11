@@ -1,0 +1,74 @@
+﻿
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ServiceFlow - Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-body">
+
+    <div class="login-card">
+
+        <div class="login-logo">
+            Service<span>Flow</span>
+        </div>
+
+        <h2>Bem-vindo!</h2>
+
+        <p class="subtitulo">
+            Entre para gerenciar seu negócio.
+        </p>
+
+        {% if erro %}
+            <div class="login-erro">
+                {{ erro }}
+            </div>
+        {% endif %}
+
+        <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="campo">
+                <label for="usuario">Usuário</label>
+                <input type="text"
+                       id="usuario"
+                       name="usuario"
+                       placeholder="Digite seu usuário"
+                       autocomplete="username"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input type="password"
+                       id="senha"
+                       name="senha"
+                       placeholder="Digite sua senha"
+                       autocomplete="current-password"
+                       required>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Entrar no sistema
+            </button>
+
+        </form>
+
+        <div class="login-rodape">
+            <a href="/acompanhar">
+                Acompanhar meu serviço
+            </a>
+
+            <p>ServiceFlow &copy; 2026</p>
+        </div>
+
+    </div>
+
+</body>
+</html>
+

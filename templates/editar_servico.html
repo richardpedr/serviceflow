@@ -1,0 +1,69 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}ServiceFlow - Editar serviço{% endblock %}
+
+{% block cabecalho %}Editar serviço{% endblock %}
+
+{% block conteudo %}
+
+<p class="subtitulo">
+    Atualize as informações do serviço.
+</p>
+
+<div class="painel">
+
+    <h2>Dados do serviço #{{ servico.id }}</h2>
+
+    {% if erro %}
+        <div class="login-erro">
+            {{ erro }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+
+            <div class="campo">
+                <label>Nome do serviço</label>
+                <input name="nome"
+                       value="{{ servico.nome }}"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label>Valor (R$)</label>
+                <input name="valor"
+                       inputmode="decimal"
+                       value="{{ '%.2f'|format(servico.valor_centavos / 100)|replace('.', ',') }}"
+                       required>
+            </div>
+
+        </div>
+
+        <div class="campo" style="margin-bottom: 20px;">
+            <label>Descrição</label>
+            <textarea name="descricao"
+                      rows="3">{{ servico.descricao or '' }}</textarea>
+        </div>
+
+        <button type="submit">
+            Salvar alterações
+        </button>
+
+        <a href="{{ url_for('servicos.listar') }}"
+           class="btn"
+           style="background: #64748b;">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
