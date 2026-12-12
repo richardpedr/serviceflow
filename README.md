@@ -1,4 +1,4 @@
-
+﻿
 # ServiceFlow
 
 Sistema web de gerenciamento de ordens de serviço automotivo, desenvolvido como Projeto Integrador do curso de Análise e Desenvolvimento de Sistemas (ADS EAD) do Centro Universitário Mário Pontes Jucá (UMJ).
@@ -54,7 +54,7 @@ git clone https://github.com/richardpedr/serviceflow.git
 cd serviceflow
 ```
 
-O repositório é privado e requer autorização de acesso.
+O repositório é público e pode ser acessado sem autorização prévia.
 
 ### 2. Criar o ambiente virtual
 
@@ -142,3 +142,4 @@ O sistema possui suas principais funcionalidades implementadas e está em fase d
 ---
 
 ServiceFlow — Projeto Integrador, 2026.
+
